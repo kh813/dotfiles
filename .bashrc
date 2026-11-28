@@ -20,8 +20,10 @@ if [ "${BASH_VERSINFO[0]}" -ge 4 ]; then
 
   _rprompt_erase() {
     [[ "${BASH_COMMAND}" == "_build_prompt" ]] && return
-    (( _RPROMPT_LEN > 0 )) && \
+    if (( _RPROMPT_LEN > 0 )); then
       printf "\033[999C\033[%dD\033[K\r" "$_RPROMPT_LEN"
+      _RPROMPT_LEN=0
+    fi
   }
   trap '_rprompt_erase' DEBUG
 
@@ -42,8 +44,10 @@ if [ "${BASH_VERSINFO[0]}" -ge 4 ]; then
   # \C-o → _transient_enter（関数） → \C-o は元々 operate-and-get-next
   # という多段は複雑なので、シンプルに：
   _transient_enter() {
-    (( _RPROMPT_LEN > 0 )) && \
+    if (( _RPROMPT_LEN > 0 )); then
       printf "\033[999C\033[%dD\033[K\r" "$_RPROMPT_LEN" > /dev/tty
+      _RPROMPT_LEN=0
+    fi
   }
   # \C-m に「_transient_enter を実行してから accept-line」を設定
   bind -x '"\C-x\C-e": _transient_enter'   # 未使用キーに関数を割り当て
@@ -66,19 +70,42 @@ else
   }
 fi
 
-# 共通設定（既存のPROMPT_COMMAND（__cdhist_add等）を保持し、_build_promptを末尾に追加）
-_add_build_prompt() {
-  case ";${PROMPT_COMMAND};" in
-    *";_build_prompt;"*) ;;
-    *) PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND};}_build_prompt" ;;
-  esac
-}
+# 共通設定（既存のPROMPT_COMMAND（__cdhist_addや配列要素等）を保持し、_build_promptを末尾に追加）
 _remove_build_prompt() {
-  local pc=";${PROMPT_COMMAND};"
-  pc="${pc//;_build_prompt;/;}"
-  pc="${pc#;}"
-  pc="${pc%;}"
-  PROMPT_COMMAND="$pc"
+  if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+    local -a new_pc=()
+    local item pc
+    for item in "${PROMPT_COMMAND[@]}"; do
+      if [ -z "$item" ]; then
+        new_pc+=("")
+        continue
+      fi
+      pc=";${item};"
+      pc="${pc//;_build_prompt;/;}"
+      pc="${pc#;}"
+      pc="${pc%;}"
+      [ -n "$pc" ] && new_pc+=("$pc")
+    done
+    if (( ${#new_pc[@]} > 0 )); then
+      PROMPT_COMMAND=("${new_pc[@]}")
+    else
+      PROMPT_COMMAND=()
+    fi
+  else
+    local pc=";${PROMPT_COMMAND};"
+    pc="${pc//;_build_prompt;/;}"
+    pc="${pc#;}"
+    pc="${pc%;}"
+    PROMPT_COMMAND="$pc"
+  fi
+}
+_add_build_prompt() {
+  _remove_build_prompt
+  if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+    PROMPT_COMMAND+=(_build_prompt)
+  else
+    PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND};}_build_prompt"
+  fi
 }
 _add_build_prompt
 hwd() { _remove_build_prompt; _RPROMPT_LEN=0; PS1="${blue_p}\u${reset_p}@${green_p}\h${reset_p} \$ "; }
