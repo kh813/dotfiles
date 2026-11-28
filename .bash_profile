@@ -1,6 +1,8 @@
-# .bash_profile : 2025/05/17
+# .bash_profile : 2026/11/28
 
-# .bashrcを読み込む
-if [ -f "${HOME}/.bashrc" ] ; then
-  source "${HOME}/.bashrc"
+# .profileを読み込む（.profile内でbashの場合は.bashrcも読み込まれる）
+if [ -f "${HOME}/.profile" ]; then
+  . "${HOME}/.profile"
+elif [ -f "${HOME}/.bashrc" ]; then
+  . "${HOME}/.bashrc"
 fi

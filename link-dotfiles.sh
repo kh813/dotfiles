@@ -15,6 +15,13 @@ else
 	echo "[=] .bashrc exists"
 fi
 
+if [ ! -e ~/.profile ]; then
+	ln -sf ~/dotfiles/.profile ~/.profile
+	echo "[+] .profile linked"
+else
+	echo "[=] .profile exists"
+fi
+
 if [ ! -e ~/.bash_profile ]; then
 	ln -sf ~/dotfiles/.bash_profile ~/.bash_profile
 	echo "[+] .bash_profile linked"
@@ -23,12 +30,12 @@ else
 fi
 
 # zsh
-# if [ ! -e ~/.zprofile ]; then
-# 	ln -sf ~/dotfiles/.profle ~/.zprofile
-# 	echo "[+] .zprofile linked"
-# else
-# 	echo "[=] .zprofile exists"
-# fi
+if [ ! -e ~/.zprofile ]; then
+	ln -sf ~/dotfiles/.profile ~/.zprofile
+	echo "[+] .zprofile linked"
+else
+	echo "[=] .zprofile exists"
+fi
 
 if [ ! -e ~/.zshrc ]; then
 	ln -sf ~/dotfiles/.zshrc ~/.zshrc
@@ -37,19 +44,8 @@ else
 	echo "[=] .zshrc exists"
 fi
 
-#if [ ! -e ~/.profile ]; then
-#	ln -sf ~/dotfiles/.profile ~/.profile
-#	echo "[+] .profile linked"
-#else
-#	echo "[=] .profile exists"
-# 	#echo "renaming it .profile.original"
-# 	#mv ~/.profile ~/.profile.original
-# 	#ln -sf ~/dotfiles/.profile ~/.profile
-# 	#echo "[+] .bash_profile linked"
-# fi
-
 if [ ! -e ~/.aliasrc ]; then
-	if [ ! -e ~/dotfiles/.aliasrc ]; then
+	if [ -e ~/dotfiles/.aliasrc ]; then
 		ln -sf ~/dotfiles/.aliasrc ~/.aliasrc
 		echo "[+] .aliasrc linked"
 	else
@@ -67,11 +63,15 @@ else
 	echo "[=] .vimrc exists"
 fi
 
-if [ ! -d ~/.vim ]; then
-	ln -sf ~/dotfiles/.vim ~/.vim
-	echo "[+] .vim linked"
+if [ ! -e ~/.vim ]; then
+	if [ -d ~/dotfiles/.vim ]; then
+		ln -sf ~/dotfiles/.vim ~/.vim
+		echo "[+] .vim linked"
+	else
+		echo "[=] ~/dotfiles/.vim not found"
+	fi
 else
-	echo "[=] .vimrc exists"
+	echo "[=] .vim exists"
 fi
 
 # tmux
