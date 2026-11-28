@@ -66,10 +66,23 @@ else
   }
 fi
 
-# 共通設定
-PROMPT_COMMAND=_build_prompt
-hwd() { PROMPT_COMMAND=''; PS1="${blue_p}\u${reset_p}@${green_p}\h${reset_p} \$ "; }
-swd() { PROMPT_COMMAND=_build_prompt; }
+# 共通設定（既存のPROMPT_COMMAND（__cdhist_add等）を保持し、_build_promptを末尾に追加）
+_add_build_prompt() {
+  case ";${PROMPT_COMMAND};" in
+    *";_build_prompt;"*) ;;
+    *) PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND};}_build_prompt" ;;
+  esac
+}
+_remove_build_prompt() {
+  local pc=";${PROMPT_COMMAND};"
+  pc="${pc//;_build_prompt;/;}"
+  pc="${pc#;}"
+  pc="${pc%;}"
+  PROMPT_COMMAND="$pc"
+}
+_add_build_prompt
+hwd() { _remove_build_prompt; _RPROMPT_LEN=0; PS1="${blue_p}\u${reset_p}@${green_p}\h${reset_p} \$ "; }
+swd() { _add_build_prompt; }
 # --- End PROMPT ---
 
 
